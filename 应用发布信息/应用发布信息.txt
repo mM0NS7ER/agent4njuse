@@ -1,0 +1,5 @@
+publish_info:
+  platform: "bailian"
+  app_id: "9aac607b6f0c41af8f10befe645c3b98"
+  publish_time: "2025-12-18"
+  version: "1.0"

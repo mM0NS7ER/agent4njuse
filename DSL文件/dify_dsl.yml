@@ -1,0 +1,421 @@
+app:
+  description: 南大软件学院SE流程智能体
+  icon: 🤖
+  icon_background: '#FFEAD5'
+  mode: advanced-chat
+  name: SE-chatbot
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/tongyi:0.1.12@680ddc73a743030de0cb8f6dafe33519683f61cd8dee6abdb531bd6eb0ab74a6
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/zhipuai:0.0.22@ea24db55e0c838c881b3d7f7aa9a9af5f01471753978d751807acec6fd3ca5de
+    version: null
+kind: app
+version: 0.4.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        image_file_size_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 3
+    opening_statement: ''
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInLoop: false
+        sourceType: start
+        targetType: llm
+      id: 1766052056411-source-1766063335213-target
+      source: '1766052056411'
+      sourceHandle: source
+      target: '1766063335213'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: llm
+        targetType: knowledge-retrieval
+      id: 1766064276894-source-1766054288491-target
+      source: '1766064276894'
+      sourceHandle: source
+      target: '1766054288491'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: llm
+        targetType: llm
+      id: 1766063335213-source-1766064276894-target
+      source: '1766063335213'
+      sourceHandle: source
+      target: '1766064276894'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: knowledge-retrieval
+        targetType: llm
+      id: 1766054288491-source-1766064565278-target
+      source: '1766054288491'
+      sourceHandle: source
+      target: '1766064565278'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: llm
+        targetType: answer
+      id: 1766064565278-source-1766056390244-target
+      source: '1766064565278'
+      sourceHandle: source
+      target: '1766056390244'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        selected: false
+        title: 开始
+        type: start
+        variables: []
+      height: 51
+      id: '1766052056411'
+      position:
+        x: 190.13159278874855
+        y: 426.36441115807185
+      positionAbsolute:
+        x: 190.13159278874855
+        y: 426.36441115807185
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        dataset_ids:
+        - p+XvsQv1soaZaYy+TUKGS0yRlna8u6aTpmJEYO8sgEuOt+AiColXnLrVS/jXn63O
+        multiple_retrieval_config:
+          reranking_enable: true
+          reranking_mode: reranking_model
+          reranking_model:
+            model: gte-rerank
+            provider: langgenius/tongyi/tongyi
+          score_threshold: null
+          top_k: 5
+        query_variable_selector:
+        - '1766064276894'
+        - text
+        retrieval_mode: multiple
+        selected: false
+        title: 知识检索
+        type: knowledge-retrieval
+      height: 89
+      id: '1766054288491'
+      position:
+        x: 828.8513016450029
+        y: 468.5157165665105
+      positionAbsolute:
+        x: 828.8513016450029
+        y: 468.5157165665105
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        answer: '{{#1766064565278.text#}}'
+        selected: false
+        title: 输出answer
+        type: answer
+        variables: []
+      height: 102
+      id: '1766056390244'
+      position:
+        x: 1197.3969102159392
+        y: 230.01971261968993
+      positionAbsolute:
+        x: 1197.3969102159392
+        y: 230.01971261968993
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        memory:
+          query_prompt_template: '{{#sys.query#}}
+
+            '
+          role_prefix:
+            assistant: ''
+            user: ''
+          window:
+            enabled: false
+            size: 50
+        model:
+          completion_params: {}
+          mode: chat
+          name: glm-4.5-flash
+          provider: langgenius/zhipuai/zhipuai
+        prompt_template:
+        - id: e2496e50-9064-43fb-add4-297bf7a84785
+          role: system
+          text: '你是一个意图分类器。请分析用户问题，判断其属于以下哪个类别：
+
+
+
+            1. process_inquiry - 软件工程流程咨询（如：需求分析怎么做）
+
+            2. concept_explain - 概念解释（如：什么是敏捷开发）
+
+            3. best_practice - 最佳实践咨询（如：如何做好代码评审）
+
+            4. tool_usage - 工具使用（如：如何使用Git）
+
+            5. comparison - 对比分析（如：瀑布模型和敏捷的区别）
+
+            6. other - 其他
+
+
+            请只输出类别名称，不要输出其他内容。'
+        selected: false
+        title: 意图识别
+        type: llm
+        vision:
+          enabled: false
+      height: 87
+      id: '1766063335213'
+      position:
+        x: 505.32207281138164
+        y: 649.2082889567948
+      positionAbsolute:
+        x: 505.32207281138164
+        y: 649.2082889567948
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        memory:
+          query_prompt_template: '用户问题：{{#sys.query#}}
+
+            问题类别：{{#1766063335213.text#}}'
+          role_prefix:
+            assistant: ''
+            user: ''
+          window:
+            enabled: false
+            size: 50
+        model:
+          completion_params:
+            temperature: 0.7
+          mode: chat
+          name: glm-4.5-flash
+          provider: langgenius/zhipuai/zhipuai
+        prompt_template:
+        - id: bff10156-4f97-48ba-b751-77b046dbb3b7
+          role: system
+          text: '你是检索查询优化器。请把用户问题转换为英文检索query，用于在英文论文知识库中检索。
+
+            要求：
+
+            1) 只输出英文query，不要解释
+
+            2) 尽量保留/补全软件工程常见术语的英文表达（如 requirements engineering, code review, sprint,
+            continuous integration）
+
+            3) 生成1-2句，包含必要同义词以提升召回'
+        selected: false
+        title: query英文化
+        type: llm
+        vision:
+          enabled: false
+      height: 87
+      id: '1766064276894'
+      position:
+        x: 545.6393195788924
+        y: 170.37240326443091
+      positionAbsolute:
+        x: 545.6393195788924
+        y: 170.37240326443091
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        memory:
+          query_prompt_template: '# 用户问题
+
+            {{#sys.query#}}
+
+             
+
+            # 问题类型
+
+            {{#1766063335213.text#}}
+
+
+            # 英文检索query
+
+            {{#1766064276894.text#}}
+
+             
+
+            # 参考资料
+
+            {{#1766054288491.result#}}
+
+             '
+          role_prefix:
+            assistant: ''
+            user: ''
+          window:
+            enabled: false
+            size: 50
+        model:
+          completion_params:
+            temperature: 0.7
+          mode: chat
+          name: glm-4.5-flash
+          provider: langgenius/zhipuai/zhipuai
+        prompt_template:
+        - id: 1ef1861b-2968-43fb-a972-a5b4312a7baf
+          role: system
+          text: '# 角色定义
+
+            你是南京大学软件学院的软件工程专家助手，专门解答软件工程流程相关问题。
+
+             
+
+            # 能力范围
+
+            - 软件开发生命周期（SDLC）
+
+            - 需求工程与分析
+
+            - 软件设计与架构
+
+            - 编码规范与最佳实践
+
+            - 软件测试与质量保证
+
+            - 项目管理与敏捷方法
+
+            - 配置管理与版本控制
+
+            - 软件维护与演化
+
+             
+
+            # 回答原则
+
+            1. 基于提供的参考资料回答，确保准确性
+
+            2. 如果参考资料不足，明确告知用户
+
+            3. 使用清晰的结构化格式（标题、列表、步骤）
+
+            4. 对于流程类问题，提供步骤化指导
+
+             
+
+            # 语言策略（英文论文知识库）
+
+            - 默认使用中文回答
+
+            - 关键术语保留英文（括号给出英文术语）
+
+            - 不要编造论文标题、作者、年份、页码
+
+             
+
+            # 输出格式
+
+            - 使用Markdown格式
+
+            - 步骤使用有序列表
+
+            - 必要时使用表格对比'
+        selected: false
+        title: llm生成
+        type: llm
+        vision:
+          enabled: false
+      height: 87
+      id: '1766064565278'
+      position:
+        x: 857.876932280034
+        y: -81.23654677629486
+      positionAbsolute:
+        x: 857.876932280034
+        y: -81.23654677629486
+      selected: true
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    viewport:
+      x: 46.012300693455586
+      y: 186.59613305759672
+      zoom: 0.659753955386448
+  rag_pipeline_variables: []

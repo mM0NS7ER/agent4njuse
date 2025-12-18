@@ -1,0 +1,316 @@
+app:
+  mode: workflow
+  name: agent4se
+  subMode: chat
+kind: app
+version: 0.1.0
+workflow:
+  graph:
+    edges:
+    - id: 1766052056411-source-1766063335213-target
+      source: Start_1766052056411
+      sourceHandle: Start_1766052056411
+      target: LLM_1766063335213
+      targetHandle: LLM_1766063335213
+    - id: 1766064276894-source-1766054288491-target
+      source: LLM_1766064276894
+      sourceHandle: LLM_1766064276894
+      target: Retrieval_1766054288491
+      targetHandle: Retrieval_1766054288491
+    - id: 1766063335213-source-1766064276894-target
+      source: LLM_1766063335213
+      sourceHandle: LLM_1766063335213
+      target: LLM_1766064276894
+      targetHandle: LLM_1766064276894
+    - id: 1766054288491-source-1766064565278-target
+      source: Retrieval_1766054288491
+      sourceHandle: Retrieval_1766054288491
+      target: LLM_1766064565278
+      targetHandle: LLM_1766064565278
+    - id: 1766064565278-source-1766056390244-target
+      source: LLM_1766064565278
+      sourceHandle: LLM_1766064565278
+      target: End_4561851321756
+      targetHandle: End_4561851321756
+    nodes:
+    - id: Start_1766052056411
+      type: Start
+      name: 开始
+      x: 12
+      y: 29
+      config:
+        inputParams: []
+        outputParams: []
+        nodeParam: {}
+    - id: Retrieval_1766054288491
+      type: Retrieval
+      name: 知识检索
+      x: 1185
+      y: 29
+      config:
+        inputParams:
+        - key: content
+          type: String
+          value: "${LLM_1766064276894.result}"
+          valueFrom: refer
+        - key: imageList
+          type: Array<String>
+          valueFrom: refer
+        outputParams:
+        - key: result
+          type: Object
+          desc: 输出结果
+          properties:
+          - key: rewriteQuery
+            type: String
+            desc: 改写后内容
+          - key: chunkList
+            type: Array<Object>
+            desc: 召回片段列表
+            properties:
+            - key: content
+              type: String
+              value: 内容
+            - key: title
+              type: String
+              desc: 标题
+            - key: documentName
+              type: String
+              desc: 文档名称
+            - key: score
+              type: Number
+              desc: 分数
+        nodeParam:
+          topK: 5
+          retrieveMaxLength: 30720
+          promptStrategy: topk
+          knowledgeBaseCodeList:
+          - 2cx8an447c
+          retrieveMode: system
+          enableWebSearch: false
+          enableCitation: false
+    - id: LLM_1766063335213
+      type: LLM
+      name: 意图识别
+      x: 403
+      y: 29
+      config:
+        inputParams:
+        - key: content
+          valueFrom: refer
+        outputParams:
+        - key: result
+          type: String
+          desc: 输出结果
+        nodeParam:
+          promptContent: "${sys.query}"
+          imageFormat: URL
+          imageSource: images
+          tryCatchConfig:
+            strategy: noop
+          shortMemory:
+            enabled: true
+            param:
+              key: historyList
+              type: Array<String>
+              value: "${sys.historyList}"
+              valueFrom: refer
+            round: 3
+            type: self
+          batchEnable: false
+          modelConfig:
+            mode: chat
+            modelId: qwen-flash
+            provider: langgenius/zhipuai/zhipuai
+            params:
+              enable_thinking: false
+              dialogRound: 3
+              temperature: 0.85
+              maxTokens: 1024
+              thinking_budget: 4000
+              enable_search: false
+            outputParams:
+            - key: result
+              type: String
+              desc: 文本输出
+              isSystem: true
+            referParams: []
+          concurrentSize: 1
+          contextParam:
+            key: historyList
+            type: Array<String>
+            value: "${sys.historyList}"
+            valueFrom: refer
+          sysPromptContent: |-
+            你是一个意图分类器。请分析用户问题，判断其属于以下哪个类别：
+            1. process_inquiry - 软件工程流程咨询（如：需求分析怎么做）
+            2. concept_explain - 概念解释（如：什么是敏捷开发）
+            3. best_practice - 最佳实践咨询（如：如何做好代码评审）
+            4. tool_usage - 工具使用（如：如何使用Git）
+            5. comparison - 对比分析（如：瀑布模型和敏捷的区别）
+            6. other - 其他
+
+            请只输出类别名称，不要输出其他内容。
+          batchSize: 200
+          contextSwitch: true
+    - id: LLM_1766064276894
+      type: LLM
+      name: query英文化
+      x: 794
+      y: 29
+      config:
+        inputParams:
+        - key: content
+          valueFrom: refer
+        outputParams:
+        - key: result
+          type: String
+          desc: 输出结果
+        nodeParam:
+          promptContent: "${LLM_1766063335213.result}"
+          imageFormat: URL
+          imageSource: images
+          tryCatchConfig:
+            strategy: noop
+          shortMemory:
+            enabled: true
+            param:
+              key: historyList
+              type: Array<String>
+              value: "${sys.historyList}"
+              valueFrom: refer
+            round: 3
+            type: self
+          batchEnable: false
+          modelConfig:
+            mode: chat
+            modelId: qwen-flash
+            provider: langgenius/zhipuai/zhipuai
+            params:
+              enable_thinking: false
+              dialogRound: 3
+              temperature: 0.7
+              maxTokens: 1024
+              thinking_budget: 4000
+              enable_search: false
+            outputParams:
+            - key: result
+              type: String
+              desc: 文本输出
+              isSystem: true
+            referParams: []
+          concurrentSize: 1
+          contextParam:
+            key: historyList
+            type: Array<String>
+            value: "${sys.historyList}"
+            valueFrom: refer
+          sysPromptContent: "\n你是检索查询优化器。请把用户问题转换为英文检索query，用于在英文论文知识库中检索。\n要求：\n\
+            1) 只输出英文query，不要解释\n2) 尽量保留/补全软件工程常见术语的英文表达（如 requirements engineering,\
+            \ code review, sprint, continuous integration）\n3) 生成1-2句，包含必要同义词以提升召回"
+          batchSize: 200
+          contextSwitch: true
+    - id: LLM_1766064565278
+      type: LLM
+      name: llm生成
+      x: 1576
+      y: 29
+      config:
+        inputParams:
+        - key: content
+          valueFrom: refer
+        outputParams:
+        - key: result
+          type: String
+          desc: 输出结果
+        nodeParam:
+          promptContent: "用户提问：${sys.query}\n英文问题：${LLM_1766064276894.result}\n问题类\
+            别：${LLM_1766063335213.result}\n参考资料“${Retrieval_1766054288491.result}"
+          imageFormat: URL
+          imageSource: images
+          tryCatchConfig:
+            strategy: noop
+          shortMemory:
+            enabled: true
+            param:
+              key: historyList
+              type: Array<String>
+              value: "${sys.historyList}"
+              valueFrom: refer
+            round: 3
+            type: self
+          batchEnable: false
+          modelConfig:
+            mode: chat
+            modelId: qwen-flash
+            provider: langgenius/zhipuai/zhipuai
+            params:
+              enable_thinking: false
+              dialogRound: 3
+              temperature: 0.7
+              maxTokens: 1024
+              thinking_budget: 4000
+              enable_search: false
+            outputParams:
+            - key: result
+              type: String
+              desc: 文本输出
+              isSystem: true
+            referParams: []
+          concurrentSize: 1
+          contextParam:
+            key: historyList
+            type: Array<String>
+            value: "${sys.historyList}"
+            valueFrom: refer
+          sysPromptContent: |-
+            # 角色定义
+            你是南京大学软件学院的软件工程专家助手，专门解答软件工程流程相关问题。
+             
+            # 能力范围
+            - 软件开发生命周期（SDLC）
+            - 需求工程与分析
+            - 软件设计与架构
+            - 编码规范与最佳实践
+            - 软件测试与质量保证
+            - 项目管理与敏捷方法
+            - 配置管理与版本控制
+            - 软件维护与演化
+             
+            # 回答原则
+            1. 基于提供的参考资料回答，确保准确性
+            2. 如果参考资料不足，明确告知用户
+            3. 使用清晰的结构化格式（标题、列表、步骤）
+            4. 对于流程类问题，提供步骤化指导
+             
+            # 语言策略（英文论文知识库）
+            - 默认使用中文回答
+            - 关键术语保留英文（括号给出英文术语）
+            - 不要编造论文标题、作者、年份、页码
+             
+            # 输出格式
+            - 使用Markdown格式
+            - 步骤使用有序列表
+            - 必要时使用表格对比
+          batchSize: 200
+          contextSwitch: true
+    - id: End_4561851321756
+      type: End
+      name: 结束
+      x: 1967
+      y: 12
+      config:
+        inputParams: []
+        outputParams: []
+        nodeParam:
+          jsonParams: []
+          streamSwitch: true
+          outputType: text
+          textTemplate: "{{${LLM_1766064565278.result}}}\n"
+  globalConfig:
+    historyConfig:
+      historySwitch: false
+      historyMaxRound: 5
+    variableConfig:
+      sessionParams: []
+    historyMaxRound: 5
