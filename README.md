@@ -1,2 +1,7 @@
 # agent4njuse
 南大软件学院SE流程智能体
+
+dsl文件夹内包含两份dsl文件
+一份是dify平台下的，一份是百炼平台下的
+
+应用已在阿里云百炼平台发布，id:9aac607b6f0c41af8f10befe645c3b98
